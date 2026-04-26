@@ -46,6 +46,39 @@ ${query}
 `.trim();
 }
 
+function formatHistory(history = []) {
+  return history
+    .map(
+      (item, index) =>
+        `${index + 1}. ${item.role.toUpperCase()}: ${item.content}`,
+    )
+    .join("\n");
+}
+
+export function buildStandaloneQueryPrompt({ history, query }) {
+  return `
+You resolve follow-up farmer messages into standalone queries for a retrieval system.
+
+Conversation history:
+${formatHistory(history)}
+
+Latest user message:
+${query}
+
+Instructions:
+- Rewrite the latest user message into a standalone farmer question
+- Preserve crop, issue, timing, and symptom details from the history when needed
+- Do not add facts that are not present
+- Keep the result concise
+- Return JSON only
+
+JSON format:
+{
+  "standaloneQuery": "..."
+}
+`.trim();
+}
+
 export function buildAnswerPrompt({ context, question, language }) {
   return `
 You are an agricultural expert helping farmers.

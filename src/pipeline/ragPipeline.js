@@ -1,5 +1,6 @@
 import { buildAnswerPrompt, buildGeneralAdvicePrompt } from "../llm/prompts.js";
 import { generateText } from "../llm/geminiClient.js";
+import { resolveQueryWithHistory } from "../processing/historyProcessor.js";
 import { normalizeLanguage } from "../processing/languageProcessor.js";
 import { parseQuery } from "../processing/queryParser.js";
 import { buildClarification } from "../processing/clarification.js";
@@ -63,10 +64,12 @@ async function generateGeneralAdvice(parsedQuery, normalizedQuery, language) {
 
 export async function processQuery(input) {
   const rawQuery = typeof input === "string" ? input : input?.query;
+  const rawHistory = typeof input === "string" ? [] : input?.history;
   let responseLanguage = "english";
 
   try {
-    const normalized = await normalizeLanguage(rawQuery);
+    const resolvedQuery = await resolveQueryWithHistory(rawQuery, rawHistory);
+    const normalized = await normalizeLanguage(resolvedQuery.standaloneQuery);
     responseLanguage = normalized.originalLanguage;
     const parsedQuery = await parseQuery(
       normalized.normalizedText,
